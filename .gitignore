@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+out/
+paper/*.pdf
+paper/*.png
+paper/tab_main.tex
+paper/figures/numbers_*.md

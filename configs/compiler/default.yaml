@@ -1,0 +1,70 @@
+# One compiler tool for CD, CR, CS on multi-ion multi-mode traps (closed, told hw).
+# Used by src/qctrl/compiler (compile_gate) and scripts/compile_gate.py.
+# Paths are relative to the repo root unless absolute.
+
+# Pulse source: the HAIPulse network (shared trunk + per-gate heads) for CR, CD and CS.
+cr_net: uni
+net_gates: [CR, CD, CS]
+checkpoints:
+  uni: checkpoints/fno/uni_v5/last.pkl
+
+native_T_us: {CD: 100.0, CR: 300.0, CS: 1300.0}
+T_frac_range: [0.7, 2.0]          # T / native T (CR; and the linear-solve CD / CS)
+# net gates (uni_v5 wide T): CD / CS from max(0.85 T_best, 10 us) to 2x native. T_best (the cap
+# limit) is not computed here: below ~0.85 T_best no pulse under the cap may exist.
+T_frac_range_gate: {CD: [0.1, 2.0], CS: [0.0077, 2.0]}
+
+# Gate parameter: CR theta, CD x (displacement), CS r (squeezing). |param| in [lo, hi].
+param_range:
+  CR: [0.10, 0.50]                # CR net training range (theta > 0 only)
+  CD: [0.0, 2.6]                  # |x|; validated up to cd_x_validated, GKP sqrt(2 pi) ~ 2.51 allowed
+  CS: [0.0, 0.5]                  # |r|
+cd_x_validated: 1.3
+cd_big_from: 0.5                  # |x| above this uses the big-CD cutoff
+
+# Out-of-range inputs: strict -> ValueError; else clamp (param, T, CR net inputs) with a warning.
+# Trap size beyond the limits always raises.
+strict: true
+max_ions: 5
+max_modes: 5
+eta_max: 0.12                     # |eta[i0, k]| (training traps)
+cr_net_inputs:                    # told calibration range of the training traps
+                                  # (N 1-5 axial + radial, spectators >= 0.3 MHz)
+  s_eta: [0.85, 1.15]             # eta_p / 0.05
+  s_delta: [0.95, 1.05]           # delta / (2 pi 10 kHz)
+  nu_p_mhz: [1.2, 3.0]            # target-mode frequency
+  s_om: [0.85, 1.15]              # told Omega / Omega_0
+
+cap_per_tone: 1.7                 # rad/us, Omega_k = 2 |A_k| (CR nets: hard cap)
+cr_cap_h: 0.85                    # CR cap map A = h u / sqrt(1 + u^2)
+
+# Spectator distance from the tones (MHz): below warn_mhz the effective model is not valid;
+# below close_mhz the spectator is kept explicit in the model (validated 0.08-0.3 MHz, CR).
+spectator_warn_mhz: 0.08
+spectator_close_mhz: 0.3
+
+# Simulation cutoff c and scored levels K per gate (CD 'big' for |x| > cd_big_from,
+# 'huge' for |x| > cd_x_validated).
+cutoffs:
+  CR: [30, 15]
+  CD: [30, 15]
+  CD_big: [80, 45]
+  CD_huge: [100, 45]
+  CS: [60, 15]
+
+verify:
+  n_slots: 200
+  L: 2                            # near-mode phonon cutoff
+  warn_below_F: 0.99
+
+refine:
+  lr: 0.01                        # start; divided by 3 after a step that raises the loss
+  lr_min: 0.0001
+  dtype: complex64                # refine in complex64; the final F is always float64 numpy
+
+# CR short-T / large-theta region: warn when T_frac is below the minimum for that theta.
+# 'refined' applies for refine_steps >= 20.
+cr_short_T:
+  - {theta: [0.10, 0.30], raw: 0.75, refined: 0.70}
+  - {theta: [0.30, 0.45], raw: 1.40, refined: 0.74}
+  - {theta: [0.45, 0.50], raw: 1.73, refined: 1.05}

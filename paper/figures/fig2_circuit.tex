@@ -1,0 +1,118 @@
+% Fig. 2: sBs GKP correction cycle in the notation of de Neeve et al. (Nat. Phys. 2022, main text:
+% U1 = e^{i mu p Y} e^{i alpha q X} e^{i eps p Y} (position), U2 = e^{i mu q Y} e^{-i alpha p X}
+% e^{i eps q Y} (momentum); rightmost acts first) and the recalibration loop (b).
+% Our simulation (src/qctrl/gkp/sbs_v2.py half_ops, sbs_loop.py): first half = small D(i m eps_s) x
+% sigma_y, big D(alpha_B) x sigma_x  ==  U2 exactly (alpha = sqrt2 alpha_B, eps = mu = sqrt2 m eps_s);
+% second half = everything x i  ==  U1. So the drawn order (U2 then U1) is the simulated order.
+% The herald output of the reset is our readout model (de Neeve discard the ancilla).
+% GKP icon: Wigner function of gkp_state("0", delta=0.3) (qctrl.gkp.states), made by
+% figures/gkp_wigner.py (run from repo root) -> figures/gkp_wigner.png.
+% Build: cd paper/figures && tectonic fig2_circuit.tex && mv fig2_circuit.pdf ../
+\documentclass[border=3pt]{standalone}
+\usepackage{amsmath,amssymb,graphicx}
+\usepackage{fontspec}\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage{sansmath}\sansmath
+\usepackage{tikz}
+\usetikzlibrary{quantikz,arrows.meta,positioning,calc,shadows.blur,decorations.pathmorphing}
+
+\definecolor{gfill}{HTML}{D6ECDF}\definecolor{gdraw}{HTML}{1B7F4B}   % small CDs: green (Fig. 1 'this work')
+\definecolor{pfill}{HTML}{E9E4F4}\definecolor{pdraw}{HTML}{8E7CC3}   % large CD: lavender (Fig. 1)
+\definecolor{bfill}{HTML}{DFE9F3}\definecolor{bdraw}{HTML}{5B8DB8}   % readout: steel blue (Fig. 1)
+\definecolor{ofill}{HTML}{FBEBDF}\definecolor{odraw}{HTML}{E39B6B}   % estimator: orange (Fig. 1)
+\definecolor{grp}{HTML}{EDF2F8}\definecolor{rdrift}{HTML}{C9784A}\definecolor{arr}{HTML}{5B6B7A}
+\tikzset{
+  sg/.style={fill=gfill, draw=gdraw, line width=0.6pt, rounded corners=3pt},
+  bg/.style={fill=pfill, draw=pdraw, line width=0.6pt, rounded corners=3pt},
+  rg/.style={fill=bfill, draw=bdraw, line width=0.6pt, rounded corners=3pt},
+}
+
+\begin{document}
+\begin{tikzpicture}[
+  blk/.style={draw, line width=0.5pt, minimum height=1.0cm, minimum width=3.1cm, align=center,
+              inner sep=3pt, rounded corners=1.5pt},
+  flow/.style={-{Latex[length=2.2mm]}, line width=0.5pt},
+]
+% ------------------------------------------------------------------ (a) circuit
+\node[anchor=north west, inner sep=0pt] (circ) at (0,0) {%
+\begin{quantikz}[row sep={0.9cm,between origins}, column sep=0.28cm]
+ & & & & & s_p & & & & & & s_q & & \\
+\lstick{ancilla $\ket{0}$}
+  & \gate[style={circle, fill=gdraw, draw=gdraw, minimum size=5.5pt, inner sep=0pt}]{\mbox{\tikz[overlay]{\node[font=\small, text=gdraw!80!black] at (0,0.3) {$y$};}}}\vqw{1}\gategroup[2,steps=3,style={draw=none, fill=grp, rounded corners=6pt, inner xsep=5pt, inner ysep=8pt, blur shadow={shadow blur steps=6, shadow xshift=0.5pt, shadow yshift=-0.8pt, shadow opacity=16}},background,label style={label position=above,anchor=south,inner sep=2pt,yshift=-0.05cm}]{momentum correction}
+  & \gate[style={circle, fill=pdraw, draw=pdraw, minimum size=5.5pt, inner sep=0pt}]{\mbox{\tikz[overlay]{\node[font=\small, text=pdraw!80!black] at (0,0.3) {$x$};}}}\vqw{1}
+  & \gate[style={circle, fill=gdraw, draw=gdraw, minimum size=5.5pt, inner sep=0pt}]{\mbox{\tikz[overlay]{\node[font=\small, text=gdraw!80!black] at (0,0.3) {$y$};}}}\vqw{1}
+  & \qw
+  & \meter[style=rg]{}\vcw{-1}
+  & \gate[style=rg]{|0\rangle}
+  & \gate[style={circle, fill=gdraw, draw=gdraw, minimum size=5.5pt, inner sep=0pt}]{\mbox{\tikz[overlay]{\node[font=\small, text=gdraw!80!black] at (0,0.3) {$y$};}}}\vqw{1}\gategroup[2,steps=3,style={draw=none, fill=grp, rounded corners=6pt, inner xsep=5pt, inner ysep=8pt, blur shadow={shadow blur steps=6, shadow xshift=0.5pt, shadow yshift=-0.8pt, shadow opacity=16}},background,label style={label position=above,anchor=south,inner sep=2pt,yshift=-0.05cm}]{position correction}
+  & \gate[style={circle, fill=pdraw, draw=pdraw, minimum size=5.5pt, inner sep=0pt}]{\mbox{\tikz[overlay]{\node[font=\small, text=pdraw!80!black] at (0,0.3) {$x$};}}}\vqw{1}
+  & \gate[style={circle, fill=gdraw, draw=gdraw, minimum size=5.5pt, inner sep=0pt}]{\mbox{\tikz[overlay]{\node[font=\small, text=gdraw!80!black] at (0,0.3) {$y$};}}}\vqw{1}
+  & \qw
+  & \meter[style=rg]{}\vcw{-1}
+  & \gate[style=rg]{|0\rangle}
+  & \qw \\
+\lstick{GKP mode \raisebox{-0.5cm}{\includegraphics[width=1.05cm]{gkp_wigner.png}}}
+  & \gate[style=sg]{D_p(\epsilon)}
+  & \gate[style={bg, minimum width=1.55cm, minimum height=0.8cm}]{D_q(\alpha)}
+  & \gate[style=sg]{D_p(\mu)}
+  & \qw & \qw & \qw
+  & \gate[style=sg]{D_q(\epsilon)}
+  & \gate[style={bg, minimum width=1.55cm, minimum height=0.8cm}]{D_p(\alpha)}
+  & \gate[style=sg]{D_q(\mu)}
+  & \qw & \qw & \qw & \qw
+\end{quantikz}};
+\node[font=\bfseries\large, anchor=north west] at (-0.1,0.05) {a};
+
+% ------------------------------------------------------------------ (b) recalibration loop
+\tikzset{
+  card/.style={rounded corners=7pt, line width=0.7pt, minimum height=1.45cm, minimum width=3.55cm,
+               blur shadow={shadow blur steps=6, shadow xshift=0.6pt, shadow yshift=-0.9pt,
+               shadow opacity=18}},
+  ttl/.style={font=\bfseries\small, anchor=west},
+  sub/.style={font=\footnotesize, anchor=west, text=arr},
+  pill/.style={rounded corners=5pt, fill=white, draw=arr!45, line width=0.5pt, inner xsep=4pt,
+               inner ysep=2pt, font=\footnotesize},
+  link/.style={-{Stealth[length=2.2mm, width=1.9mm]}, line width=0.9pt, draw=arr!75, line cap=round,
+               shorten >=5pt, shorten <=5pt},
+}
+\coordinate (b0) at ($(circ.south west)+(0,-0.5)$);
+\node[font=\bfseries\large, anchor=north west] at ($(b0)+(-0.1,0.05)$) {b};
+% cards
+\node[card, fill=ofill, draw=odraw, anchor=north] (est) at ($(circ.south)+(0,-1.45)$) {};
+\node[card, fill=bfill, draw=bdraw, left=1.55cm of est] (ion) {};
+\node[card, fill=pfill, draw=pdraw, right=1.55cm of est] (syn) {};
+% ion card: ion + trap icon
+\begin{scope}[shift={($(ion.west)+(0.55,0)$)}]
+  \fill[bdraw!35] (-0.28,0.33) rectangle (0.28,0.40); \fill[bdraw!35] (-0.28,-0.40) rectangle (0.28,-0.33);
+  \shade[ball color=bdraw!80] (0,0) circle (0.13);
+  \draw[bdraw!70, line width=0.5pt] (-0.3,0) .. controls (-0.2,0.08) .. (-0.17,0)
+     (0.17,0) .. controls (0.2,-0.08) .. (0.3,0);
+\end{scope}
+\node[ttl] at ($(ion.west)+(1.0,0.22)$) {Trapped ion};
+\node[sub] at ($(ion.west)+(1.0,-0.22)$) {sBs cycles};
+% estimator card: posterior icon
+\begin{scope}[shift={($(est.west)+(0.55,-0.25)$)}]
+  \draw[odraw!50, line width=0.4pt] (-0.35,0) -- (0.35,0);
+  \fill[odraw!30] plot[domain=-0.35:0.35, samples=40, smooth] (\x, {0.55*exp(-(\x/0.11)^2)}) -- cycle;
+  \draw[odraw, line width=0.8pt] plot[domain=-0.35:0.35, samples=40, smooth] (\x, {0.55*exp(-(\x/0.11)^2)});
+  \draw[odraw!90!black, line width=0.6pt, dashed] (0,0) -- (0,0.62);
+\end{scope}
+\node[ttl] at ($(est.west)+(1.0,0.22)$) {Detuning};
+\node[ttl] at ($(est.west)+(1.0,-0.2)$) {estimator};
+% synthesizer card: pulse icon
+\begin{scope}[shift={($(syn.west)+(0.25,-0.22)$)}]
+  \draw[pdraw!45, line width=0.4pt] (0,0) -- (0.62,0);
+  \draw[pdraw, line width=0.9pt] plot[domain=0:1, samples=50, smooth, variable=\u]
+     ({0.62*\u}, {0.42*sin(180*\u)^2*(1+0.45*sin(540*\u))});
+\end{scope}
+\node[ttl] at ($(syn.west)+(1.0,0.22)$) {Neural pulse};
+\node[ttl] at ($(syn.west)+(1.0,-0.2)$) {synthesizer};
+% links
+\draw[link] (ion.east) -- (est.west) node[midway, pill, above=3pt] {$s_p,\, s_q$};
+\draw[link] (est.east) -- (syn.west) node[midway, pill, above=3pt] {$\hat\delta$};
+\draw[link, rounded corners=6pt] (syn.south) -- ++(0,-0.6) -| (ion.south)
+  node[pos=0.25, pill, fill=white] {new pulses built for $\hat\delta$};
+% drift
+\draw[link, draw=rdrift] ($(ion.north)+(0.35,0.85)$) -- ($(ion.north)+(0.35,0.0)$);
+\node[font=\footnotesize, text=rdrift, anchor=west] at ($(ion.north)+(0.5,0.5)$) {drift $\delta(t)$};
+\end{tikzpicture}
+\end{document}

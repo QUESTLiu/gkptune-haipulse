@@ -1,0 +1,106 @@
+% Fig. 3: neural pulse synthesizer (schematic, no data). Same card style, font and palette as Fig. 2(b).
+% Facts: uni_v5 = FNO on a 200-point grid of t/T, inputs repeated per point with a time encoding,
+% shared trunk + one head per gate family, 24 B-spline coefficients per drive tone, zero ends,
+% amplitude cap; forward pass 1.8 ms median (RTX 4060 Ti); refinement = Adam on the effective-model
+% fidelity, verified in the effective model (NOTE_speed.md, app_synth.tex).
+% This TikZ file is the only source of fig_synth_schematic.pdf (the old matplotlib script is retired).
+% Build: cd paper/figures && tectonic fig3_synth.tex && mv fig3_synth.pdf ../fig_synth_schematic.pdf
+\documentclass[border=3pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage{sansmath}\sansmath
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shadows.blur}
+\definecolor{gfill}{HTML}{D6ECDF}\definecolor{gdraw}{HTML}{1B7F4B}
+\definecolor{pfill}{HTML}{E9E4F4}\definecolor{pdraw}{HTML}{8E7CC3}
+\definecolor{bfill}{HTML}{DFE9F3}\definecolor{bdraw}{HTML}{5B8DB8}
+\definecolor{ofill}{HTML}{FBEBDF}\definecolor{odraw}{HTML}{E39B6B}
+\definecolor{arr}{HTML}{5B6B7A}\definecolor{ink}{HTML}{2E3440}
+\tikzset{
+  card/.style={rounded corners=7pt, line width=0.7pt, minimum height=3.2cm,
+               blur shadow={shadow blur steps=6, shadow xshift=0.6pt, shadow yshift=-0.9pt,
+               shadow opacity=18}},
+  ttl/.style={font=\bfseries\small, text=ink},
+  sub/.style={font=\footnotesize, text=arr, align=center, inner sep=0pt},
+  tiny/.style={font=\scriptsize, text=arr, inner sep=0pt},
+  pill/.style={rounded corners=5pt, fill=white, draw=arr!45, line width=0.5pt, inner xsep=4pt,
+               inner ysep=2pt, font=\footnotesize, text=ink},
+  chip/.style={rounded corners=3pt, line width=0.6pt, font=\scriptsize\bfseries, minimum width=0.8cm,
+               minimum height=0.4cm, inner sep=1pt},
+  link/.style={-{Stealth[length=2.2mm, width=1.9mm]}, line width=0.9pt, draw=arr!75, line cap=round,
+               shorten >=4pt, shorten <=4pt},
+}
+\begin{document}
+\begin{tikzpicture}
+% ---------------------------------------------------------------- cards
+\node[card, fill=bfill, draw=bdraw, minimum width=3.3cm] (req) at (1.65,0) {};
+\node[card, fill=pfill, draw=pdraw, minimum width=5.0cm] (fno) at (6.55,0) {};
+\node[card, fill=gfill, draw=gdraw, minimum width=3.3cm] (wav) at (11.45,0) {};
+\node[card, fill=ofill, draw=odraw, minimum width=2.2cm] (ver) at (15.0,0) {};
+% ---------------------------------------------------------------- request
+\node[ttl] at (1.65,1.2) {Request};
+\fill[bdraw!30, rounded corners=1pt] (0.85,0.86) rectangle (2.45,0.92);
+\fill[bdraw!30, rounded corners=1pt] (0.85,0.38) rectangle (2.45,0.44);
+\foreach \x in {1.25,1.65,2.05} \shade[ball color=bdraw!85] (\x,0.65) circle (0.1);
+\node[chip, fill=gfill, draw=gdraw, text=gdraw] at (0.75,-0.05) {CD};
+\node[chip, fill=pfill, draw=pdraw, text=pdraw] at (1.65,-0.05) {CR};
+\node[chip, fill=ofill, draw=odraw, text=odraw!80!black] at (2.55,-0.05) {CS};
+\node[sub] at (1.65,-0.9) {trap modes, $\eta_{jk}$\\ $\beta$, $\theta$ or $r$, \ $T$\\ calibrated $\eta$, $\Omega$, $\delta$};
+% ---------------------------------------------------------------- FNO
+\begin{scope}[xshift=-2mm]
+\node[ttl] at (6.75,1.2) {Fourier neural operator};
+\foreach \i/\c in {0/bdraw!55,1/bdraw!35,2/pdraw!45,3/gdraw!40,4/odraw!50}
+  \fill[\c, rounded corners=0.6pt] (4.55,0.5-0.2*\i) rectangle (5.25,0.62-0.2*\i);
+\draw[arr!70, line width=0.4pt, -{Stealth[length=1.2mm]}] (4.55,-0.55) -- (5.3,-0.55);
+\node[tiny] at (4.92,-0.75) {$t/T$};
+\node[rounded corners=4pt, fill=white, draw=pdraw, line width=0.6pt, minimum width=1.5cm,
+      minimum height=1.5cm] (trunk) at (6.45,0) {};
+\foreach \k/\h in {0/0.74,1/0.55,2/0.42,3/0.31,4/0.23,5/0.17}
+  \fill[pdraw!70, rounded corners=0.4pt] (5.95+0.18*\k,-0.4) rectangle (6.06+0.18*\k,-0.4+\h);
+\node[tiny] at (6.45,0.55) {shared trunk};
+\draw[arr!60, line width=0.6pt, -{Stealth[length=1.4mm]}, shorten <=2pt, shorten >=2pt] (5.3,0) -- (trunk.west);
+\node[chip, fill=gfill, draw=gdraw, text=gdraw] (hcd) at (8.45,0.5) {CD};
+\node[chip, fill=pfill, draw=pdraw, text=pdraw] (hcr) at (8.45,0) {CR};
+\node[chip, fill=ofill, draw=odraw, text=odraw!80!black] (hcs) at (8.45,-0.5) {CS};
+\foreach \h in {hcd,hcr,hcs}
+  \draw[arr!60, line width=0.5pt, -{Stealth[length=1.3mm]}, shorten >=1pt] (trunk.east) -- (\h.west);
+\node[sub] at (6.75,-1.15) {one forward pass, 1.8 ms};
+\end{scope}
+\begin{scope}[xshift=-4mm]
+% ---------------------------------------------------------------- waveform
+\node[ttl] at (11.85,1.2) {Smooth pulse};
+\begin{scope}[shift={(10.6,-0.5)}, x=2.5cm, y=1.0cm]
+  \fill[odraw!12] (0,1.12) rectangle (1,1.3);
+  \draw[odraw, line width=0.5pt, dash pattern=on 2pt off 1.5pt] (0,1.12) -- (1,1.12);
+  \node[tiny, text=odraw!85!black, anchor=east] at (0.98,1.21) {cap};
+  \draw[arr!50, line width=0.4pt] (0,0) -- (1,0);
+  \fill[gdraw, opacity=0.15, domain=0:1, samples=80, smooth]
+     plot (\x, {0.98*sin(180*\x)^2*(1+0.22*sin(360*\x))}) -- cycle;
+  \draw[gdraw, line width=1.0pt, domain=0:1, samples=80, smooth]
+     plot (\x, {0.98*sin(180*\x)^2*(1+0.22*sin(360*\x))});
+  \draw[pdraw, line width=1.0pt, domain=0:1, samples=80, smooth]
+     plot (\x, {0.6*sin(180*\x)^2*(1-0.35*sin(540*\x))});
+  \foreach \u in {0.083,0.167,...,0.95}
+     \fill[white, draw=gdraw, line width=0.4pt] (\u, {0.98*sin(180*\u)^2*(1+0.22*sin(360*\u))}) circle (0.9pt);
+\end{scope}
+\node[sub] at (11.85,-1.15) {24 B-splines per tone};
+% ---------------------------------------------------------------- verification
+\node[ttl] at (15.4,1.2) {Verify};
+\node[circle, fill=white, draw=odraw, line width=0.7pt, minimum size=1.25cm, inner sep=0pt,
+      font=\footnotesize, text=ink] at (15.4,0.0) {$F \geq F_{\mathrm{t}}$};
+\node[sub] at (15.4,-1.15) {effective model};
+% ---------------------------------------------------------------- refinement
+\node[card, minimum height=0.9cm, minimum width=6.3cm, fill=ofill!50, draw=odraw!80] (ref) at (13.35,-2.8) {};
+\node[font=\bfseries\small, text=ink, anchor=east] at (13.0,-2.8) {Refine};
+\node[sub, anchor=west] at (13.2,-2.8) {Adam on the fidelity};
+\end{scope}
+% ---------------------------------------------------------------- links
+\draw[link] (req.east) -- (fno.west);
+\draw[link] (fno.east) -- (wav.west) node[midway, above=3pt, tiny] {raw};
+\draw[link] (wav.east) -- (ver.west);
+\draw[link] (ver.south) -- (ver.south |- ref.north) node[midway, right=1pt, tiny] {no};
+\draw[link] ($(wav.south west |- ref.north)+(0.45,0)$) -- ($(wav.south west)+(0.45,0)$) node[midway, left=1pt, tiny] {refined};
+\draw[link] (ver.east) -- ++(0.85,0) node[midway, above=3pt, tiny] {yes};
+\node[pill, anchor=west, font=\footnotesize\bfseries] at ($(ver.east)+(0.85,0)$) {pulse};
+\end{tikzpicture}
+\end{document}
