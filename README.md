@@ -38,10 +38,13 @@ python paper/figures/setup_excluded.py  # timing with setup excluded (prints the
 python paper/figures/fig_robust.py      # robustness to calibration errors
 python paper/figures/fig_main.py        # main GKP result and its table
 python paper/figures/fig_traj.py        # one-hour detuning trajectories
+python paper/figures/fig_estimator.py   # estimator sketch (illustrative)
+python paper/figures/fig_synth_pulses.py  # example waveforms, synthesizer vs piecewise-constant GRAPE
 ```
 
 Figures are written to `paper/`. `paper/figures/fig2_circuit.tex` (sBs circuit) and
-`paper/figures/fig3_synth.tex` (synthesizer schematic) are LaTeX sources.
+`paper/figures/fig_synth_schematic.tex` (synthesizer schematic) are LaTeX sources
+(build with `tectonic`).
 
 ## Repository layout
 
@@ -58,7 +61,11 @@ Figures are written to `paper/`. `paper/figures/fig2_circuit.tex` (sBs circuit) 
 | `analysis/unified_mm/` | synthesizer training and evaluation |
 | `analysis/speed_final/`, `analysis/speed_running/` | synthesizer vs GRAPE benchmark and timing |
 | `analysis/robust_v5/` | robustness to calibration errors |
-| `analysis/gkp_plan/gkp_full_test/` | GKPTune runs (10 min and 1 h), baselines, summaries |
+| `analysis/gkp_plan/gkp_full_test/` | GKPTune runs (10 min and 1 h), baselines, summaries, halved-mains check (`compare_mains_half.py`) |
+| `analysis/unified_mm/open_v5/` | synthesizer under noise (noisy-gate table) |
+| `analysis/speed_final/pwc_grape/` | piecewise-constant GRAPE for the example-waveform figure |
+| `analysis/loop_extra/gkp/` | controller timing on one CPU core (`latency_bench.py`, results `latency_bench_*.json`) |
+| `analysis/loop_extra/delay/` | update-delay test |
 | `data/` | benchmark and trajectory results read by the figure scripts |
 | `docs/physics.md` | Hamiltonians, effective-model settings and validation |
 
@@ -75,6 +82,10 @@ after an interruption. Results go to `data/` (override with the environment vari
    recalibration, SPSA), then `summarize.py`, `make_long.py`, `labperiod.py`, `sp_select.py`.
 5. Synthesizer benchmark: `analysis/speed_final/spd.py`, then `make_final.py`.
 6. Effective vs full model check: `analysis/gkp_plan/gkp_full_test/fullcheck50.py`.
+7. Lab columns without a pause cost (main table): `analysis/gkp_plan/gkp_full_test/nocharge.py`.
+8. Synthesizer under noise: `analysis/unified_mm/open_v5/ov5.py`.
+9. Controller timing: `analysis/loop_extra/gkp/latency_bench.py`.
+10. Update delay: `analysis/loop_extra/delay/run_dly.py`, then `summarize_dly.py`.
 
 The raw run data (about 3.5 GB) will be archived separately.
 

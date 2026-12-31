@@ -2,15 +2,15 @@
 % Facts: uni_v5 = FNO on a 200-point grid of t/T, inputs repeated per point with a time encoding,
 % shared trunk + one head per gate family, 24 B-spline coefficients per drive tone, zero ends,
 % amplitude cap; forward pass 1.8 ms median (RTX 4060 Ti); refinement = Adam on the effective-model
-% fidelity, verified in the effective model (NOTE_speed.md, app_synth.tex).
-% This TikZ file is the only source of fig_synth_schematic.pdf (the old matplotlib script is retired).
-% Build: cd paper/figures && tectonic fig3_synth.tex && mv fig3_synth.pdf ../fig_synth_schematic.pdf
+% fidelity, verified in the effective model (Appendix A of the paper).
+% This TikZ file is the only source of fig_synth_schematic.pdf.
+% Build: cd paper/figures && tectonic fig_synth_schematic.tex && mv fig_synth_schematic.pdf ../fig_synth_schematic.pdf
 \documentclass[border=3pt]{standalone}
 \usepackage{amsmath,amssymb}
 \usepackage{fontspec}\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \usepackage{sansmath}\sansmath
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,shadows.blur}
+\usetikzlibrary{arrows.meta,positioning,calc,shadows.blur,decorations.pathreplacing}
 \definecolor{gfill}{HTML}{D6ECDF}\definecolor{gdraw}{HTML}{1B7F4B}
 \definecolor{pfill}{HTML}{E9E4F4}\definecolor{pdraw}{HTML}{8E7CC3}
 \definecolor{bfill}{HTML}{DFE9F3}\definecolor{bdraw}{HTML}{5B8DB8}
@@ -46,25 +46,39 @@
 \node[chip, fill=pfill, draw=pdraw, text=pdraw] at (1.65,-0.05) {CR};
 \node[chip, fill=ofill, draw=odraw, text=odraw!80!black] at (2.55,-0.05) {CS};
 \node[sub] at (1.65,-0.9) {trap modes, $\eta_{jk}$\\ $\beta$, $\theta$ or $r$, \ $T$\\ calibrated $\eta$, $\Omega$, $\delta$};
-% ---------------------------------------------------------------- FNO
+% ---------------------------------------------------------------- FNO (neuron-style layers)
 \begin{scope}[xshift=-2mm]
-\node[ttl] at (6.75,1.2) {Fourier neural operator};
-\foreach \i/\c in {0/bdraw!55,1/bdraw!35,2/pdraw!45,3/gdraw!40,4/odraw!50}
-  \fill[\c, rounded corners=0.6pt] (4.55,0.5-0.2*\i) rectangle (5.25,0.62-0.2*\i);
-\draw[arr!70, line width=0.4pt, -{Stealth[length=1.2mm]}] (4.55,-0.55) -- (5.3,-0.55);
-\node[tiny] at (4.92,-0.75) {$t/T$};
-\node[rounded corners=4pt, fill=white, draw=pdraw, line width=0.6pt, minimum width=1.5cm,
-      minimum height=1.5cm] (trunk) at (6.45,0) {};
-\foreach \k/\h in {0/0.74,1/0.55,2/0.42,3/0.31,4/0.23,5/0.17}
-  \fill[pdraw!70, rounded corners=0.4pt] (5.95+0.18*\k,-0.4) rectangle (6.06+0.18*\k,-0.4+\h);
-\node[tiny] at (6.45,0.55) {shared trunk};
-\draw[arr!60, line width=0.6pt, -{Stealth[length=1.4mm]}, shorten <=2pt, shorten >=2pt] (5.3,0) -- (trunk.west);
-\node[chip, fill=gfill, draw=gdraw, text=gdraw] (hcd) at (8.45,0.5) {CD};
-\node[chip, fill=pfill, draw=pdraw, text=pdraw] (hcr) at (8.45,0) {CR};
-\node[chip, fill=ofill, draw=odraw, text=odraw!80!black] (hcs) at (8.45,-0.5) {CS};
-\foreach \h in {hcd,hcr,hcs}
-  \draw[arr!60, line width=0.5pt, -{Stealth[length=1.3mm]}, shorten >=1pt] (trunk.east) -- (\h.west);
-\node[sub] at (6.75,-1.15) {one forward pass, 1.8 ms};
+\node[ttl] at (6.75,1.2) {Neural network (FNO)};
+\begin{scope}[xshift=1.2mm]
+\def\cols{4.45/bdraw/4, 4.97/pdraw/5, 5.49/pdraw/5, 6.01/pdraw/5, 6.53/pdraw/5}
+% dense links between consecutive trunk columns
+\foreach \xa/\na/\xb/\nb in {4.45/4/4.97/5, 4.97/5/5.49/5, 5.49/5/6.01/5, 6.01/5/6.53/5}
+  \foreach \i in {1,...,\na} \foreach \j in {1,...,\nb}
+    \draw[pdraw!55, line width=0.3pt] (\xa,{0.12+0.27*(\i-(\na+1)/2)}) -- (\xb,{0.12+0.27*(\j-(\nb+1)/2)});
+% heads: two nodes per gate, then one output node
+\foreach \g/\d/\yc in {CD/gdraw/0.72, CR/pdraw/0.12, CS/odraw/-0.48} {
+  \foreach \i in {1,...,5} \foreach \j in {1,2}
+    \draw[\d!45, line width=0.3pt] (6.53,{0.12+0.27*(\i-3)}) -- (7.45,{\yc+0.2*(\j-1.5)});
+  \foreach \j in {1,2} \draw[\d!70, line width=0.4pt] (7.45,{\yc+0.2*(\j-1.5)}) -- (8.0,\yc);
+  \foreach \j in {1,2} \fill[white, draw=\d, line width=0.5pt] (7.45,{\yc+0.2*(\j-1.5)}) circle (0.08);
+  \fill[\d] (8.0,\yc) circle (0.08);
+  \node[font=\scriptsize\bfseries, text=\d, anchor=west] at (8.13,\yc) {\g};
+}
+% nodes of trunk columns
+\foreach \x/\c/\n in \cols
+  \foreach \i in {1,...,\n}
+    \fill[white, draw=\c, line width=0.5pt] (\x,{0.12+0.27*(\i-(\n+1)/2)}) circle (0.08);
+% layer labels
+\node[tiny] at (4.45,-0.66) {$a(t)$};
+\node[tiny] at (4.97,-0.66) {$P$};
+\node[tiny] at (5.49,-0.66) {$\mathcal{L}_1$};
+\node[tiny] at (6.01,-0.66) {$\mathcal{L}_2$};
+\node[tiny] at (6.53,-0.66) {$\mathcal{L}_3$};
+\node[tiny] at (7.72,-0.86) {$\mathcal{L}_4$, $Q$};
+\draw[decorate, decoration={brace, amplitude=3pt, mirror}, draw=arr!80, line width=0.5pt]
+  (5.38,-0.82) -- (6.64,-0.82) node[midway, below=3pt, tiny] {shared trunk};
+\end{scope}
+\node[sub] at (6.75,-1.38) {one forward pass, 1.8 ms};
 \end{scope}
 \begin{scope}[xshift=-4mm]
 % ---------------------------------------------------------------- waveform
@@ -90,9 +104,15 @@
       font=\footnotesize, text=ink] at (15.4,0.0) {$F \geq F_{\mathrm{t}}$};
 \node[sub] at (15.4,-1.15) {effective model};
 % ---------------------------------------------------------------- refinement
-\node[card, minimum height=0.9cm, minimum width=6.3cm, fill=ofill!50, draw=odraw!80] (ref) at (13.35,-2.8) {};
-\node[font=\bfseries\small, text=ink, anchor=east] at (13.0,-2.8) {Refine};
-\node[sub, anchor=west] at (13.2,-2.8) {Adam on the fidelity};
+\node[card, minimum height=1.55cm, minimum width=6.3cm, fill=ofill, draw=odraw] (ref) at (13.35,-3.05) {};
+\node[ttl] at (13.35,-2.55) {Refine};
+\node[font=\scriptsize, text=ink, inner sep=0pt] at (13.35,-3.25) {%
+  \renewcommand{\arraystretch}{1.25}%
+  \begin{tabular}{@{}r@{\hspace{4pt}}l@{\hspace{14pt}}r@{\hspace{4pt}}l@{}}
+  \textcolor{arr}{cost} & $1-F$ & \textcolor{arr}{variables} & spline coefficients $\mathbf{c}$\\
+  \textcolor{arr}{optimizer} & Adam & \textcolor{arr}{start} & network output
+  \end{tabular}};
+
 \end{scope}
 % ---------------------------------------------------------------- links
 \draw[link] (req.east) -- (fno.west);
@@ -101,6 +121,30 @@
 \draw[link] (ver.south) -- (ver.south |- ref.north) node[midway, right=1pt, tiny] {no};
 \draw[link] ($(wav.south west |- ref.north)+(0.45,0)$) -- ($(wav.south west)+(0.45,0)$) node[midway, left=1pt, tiny] {refined};
 \draw[link] (ver.east) -- ++(0.85,0) node[midway, above=3pt, tiny] {yes};
-\node[pill, anchor=west, font=\footnotesize\bfseries] at ($(ver.east)+(0.85,0)$) {pulse};
+\node[card, anchor=west, fill=white, draw=arr!45, minimum width=1.9cm, minimum height=1.7cm] (out) at ($(ver.east)+(0.85,0)$) {};
+\node[ttl] at ($(out.north)+(0,-0.3)$) {Pulse};
+\begin{scope}[shift={($(out.center)+(-0.72,-0.55)$)}, x=1.44cm, y=0.95cm]
+  \draw[arr!50, line width=0.4pt] (0,0) -- (1,0);
+  \draw[gdraw, line width=0.9pt, domain=0:1, samples=60, smooth] plot (\x, {0.95*sin(180*\x)^2*(1+0.22*sin(360*\x))});
+  \draw[pdraw, line width=0.9pt, domain=0:1, samples=60, smooth] plot (\x, {0.58*sin(180*\x)^2*(1-0.35*sin(540*\x))});
+\end{scope}
+% ---------------------------------------------------------------- Fourier layer symbol under the FNO card
+\node[card, fill=pfill!40, draw=pdraw, minimum width=4.6cm, minimum height=1.35cm] (flay) at (6.35,-2.95) {};
+\draw[pdraw, dashed, line width=0.6pt] (fno.south) -- (flay.north);
+\node[font=\scriptsize\bfseries, text=ink, anchor=west] at (4.2,-2.48) {Fourier layer $\mathcal{L}$};
+\begin{scope}[shift={(4.35,-3.05)}]
+\tikzset{fo/.style={rounded corners=2pt, draw=pdraw, fill=white, line width=0.6pt, minimum width=0.55cm,
+                    minimum height=0.36cm, font=\scriptsize, text=ink, inner sep=1pt},
+         fa/.style={-{Stealth[length=1.2mm]}, line width=0.5pt, draw=arr!75}}
+\node[font=\scriptsize, text=ink] (v) at (0,0) {$v$};
+\node[fo] (F) at (0.9,0.22) {$\mathcal{F}$};
+\node[fo, fill=pfill] (R) at (1.65,0.22) {$R$};
+\node[fo] (Fi) at (2.4,0.22) {$\mathcal{F}^{-1}$};
+\node[fo] (W) at (1.65,-0.28) {$W$};
+\node[circle, draw=arr, fill=white, inner sep=0.2pt, font=\scriptsize] (pl) at (3.1,0) {$+$};
+\node[fo] (sg) at (3.7,0) {$\sigma$};
+\draw[fa] (v) |- (F); \draw[fa] (F) -- (R); \draw[fa] (R) -- (Fi); \draw[fa] (Fi) -| (pl);
+\draw[fa] (v) |- (W); \draw[fa] (W) -| (pl); \draw[fa] (pl) -- (sg);
+\end{scope}
 \end{tikzpicture}
 \end{document}

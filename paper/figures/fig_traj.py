@@ -17,11 +17,11 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-
-import matplotlib
 import os
 
 DATA_DIR = Path(os.environ.get("DATA_DIR", "data"))  # data folder (see README)
+
+import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -62,16 +62,16 @@ def pick(runs):
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
-    fig, axs = plt.subplots(2, 1, figsize=(3.45, 3.6), sharex=True)
+    fig, axs = plt.subplots(2, 1, figsize=(3.45, 3.75), sharex=True)
     for ax, (name, title), let in zip(axs, PANELS, "ab", strict=True):
         runs = load(ROOT / name)
         if len(runs) != 30:
             raise SystemExit(f"{name}: expected 30 test seeds, found {len(runs)}")
         s, med = pick(runs)
         t, tru, est = runs[s]
-        ax.axhline(0, color=GRAY, lw=0.7, ls=":", label="initial calibration")
-        ax.plot(t / 60, tru, color="#2F3E5C", lw=1.3, label="true drift (simulator ground truth)")
-        ax.plot(t / 60, est, color=GREEN, lw=0.8, label=r"controller estimate $\hat\delta$")
+        ax.axhline(0, color="#D55E00", lw=1.1, ls=(0, (5, 3)), zorder=3, label="initial calibration")
+        ax.plot(t / 60, tru, color="#2F3E5C", lw=1.3, label="true drift")
+        ax.plot(t / 60, est, color=GREEN, lw=0.8, label=r"estimate $\hat\delta$")
         ax.set_ylabel(r"$\delta/2\pi$ drift (Hz)")
         ax.text(0.01, 0.97, f"{title}, seed {s}", transform=ax.transAxes, va="top", fontsize=8.0)
         look.panel(ax, let, x=-0.16, y=0.98)
@@ -79,8 +79,10 @@ def main():
         print(f"{name}: seed {s}, median |error| after 1 min {med[s]:.1f} Hz")
     axs[-1].set_xlabel("time (min)")
     axs[-1].set_xlim(0, 60)
-    axs[1].legend(frameon=False, fontsize=7.2, loc="upper left", bbox_to_anchor=(0.0, 0.9))
-    fig.tight_layout(pad=0.3)
+    h, l = axs[1].get_legend_handles_labels()
+    fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.95))
+    fig.legend(h, l, frameon=False, fontsize=7.2, loc="upper center", ncol=3, columnspacing=0.9,
+               handlelength=1.8, bbox_to_anchor=(0.5, 1.0))
     look.gloss(fig)
     fig.savefig(out)
     fig.savefig(out.with_suffix(".png"), dpi=300)

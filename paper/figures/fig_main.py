@@ -27,7 +27,7 @@ PAPER = HERE.parent
 TABLE = r"""\begin{table*}[t]
   \caption{Logical error per cycle $\bar\epsilon_L$ ($\times10^{-3}$), averaged over test states and 30 paired
   test seeds. For each operating condition, the periodic recalibration interval was selected on tuning
-  seeds 100--103. The periodic score includes the pause charge defined in Sec.~\ref{sec:protocol}.
+  seeds 100--103. Lab scores count logical error during error correction only, without a cost for pauses.
   The filtered lab splits the same dead time into probes of the listed length. $R_{\rm p}$ and
   $R_{\rm f}$ are the mean over seeds of the periodic method and of the filtered lab, divided by the mean
   over seeds of GKPTune, so $R>1$ means a lower logical error for GKPTune. The 90\,\%
@@ -45,7 +45,7 @@ TABLE = r"""\begin{table*}[t]
     \hline
   \end{tabular}
 \end{table*}"""
-GREEN, BLUE, GRAY, LAV = "#1B7F4B", "#5B8DB8", "#888888", "#8E7CC3"
+GREEN, BLUE, GRAY, LAV = "#111111", "#0072B2", "#888888", "#E69F00"
 look.style(8.0)
 
 
@@ -96,9 +96,9 @@ def main():
     a.set_xlabel(r"logical error per cycle $\bar\epsilon_L$")
     a.set_yticks(y)
     a.set_yticklabels([label(r) for r in rows])
-    a.plot([], [], "o", color=GREEN, ms=5, mec="#0E4029", mew=0.45, label="GKPTune")
-    a.plot([], [], "o", color=BLUE, ms=5, mec="#324E66", mew=0.45, label="periodic lab")
-    a.plot([], [], "D", color=LAV, ms=4.2, mec="#4F4570", mew=0.45, label="filtered lab")
+    a.plot([], [], "o", color=GREEN, ms=5, mec="#000000", mew=0.45, label="GKPTune")
+    a.plot([], [], "o", color=BLUE, ms=5, mec="#004A75", mew=0.45, label="periodic lab")
+    a.plot([], [], "D", color=LAV, ms=4.2, mec="#9A6A00", mew=0.45, label="filtered lab")
     a.legend(
         frameon=True,
         loc="upper center",
@@ -106,13 +106,24 @@ def main():
         ncol=3,
         columnspacing=1.0,
         handletextpad=0.2,
-        bbox_to_anchor=(0.5, 1.16),
+        bbox_to_anchor=(0.5, 1.22),
     )
     look.panel(a, "a", x=-0.02, y=1.03)
     b.axvline(1.0, color=GRAY, lw=0.8, ls="--")
     b.set_xscale("log")
     b.set_xlabel(r"$R=\bar\epsilon_{L,\rm lab}/\bar\epsilon_{L,\rm GKPTune}$ (90 % CI)")
     look.panel(b, "b", x=-0.02, y=1.03)
+    b.plot([], [], "o", color=BLUE, ms=5, mec="#004A75", mew=0.45, label=r"$R_{\rm p}$ (periodic lab)")
+    b.plot([], [], "D", color=LAV, ms=4.2, mec="#9A6A00", mew=0.45, label=r"$R_{\rm f}$ (filtered lab)")
+    b.legend(
+        frameon=True,
+        loc="upper center",
+        fontsize=8.0,
+        ncol=2,
+        columnspacing=1.0,
+        handletextpad=0.2,
+        bbox_to_anchor=(0.5, 1.22),
+    )
     lo = min(
         [r["R_lo"] for r in rows if r["R_lo"] is not None] + [r["Rf_lo"] for r in rows] + [0.8]
     )

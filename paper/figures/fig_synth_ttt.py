@@ -43,7 +43,7 @@ def main():
         "Closed, told hw, 12 fresh traps per gate; time to target (median over reached / reached "
         "count). Check against analysis/figures_paper/final/numbers_speed.md scenario (i).",
     )
-    fig, axs = plt.subplots(1, 2, figsize=(S.COL_W, 2.35), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(S.COL_W, 2.55), sharey=True)
     lo, hi = 3.0, 7200 * 6.0
     for ax, dev in zip(axs, ("gpu", "cpu"), strict=True):
         ynr = 7200 * 1.55  # row for 'not reached'
@@ -81,9 +81,10 @@ def main():
         ax.set_xlim(-0.55, 3.65)
         ax.set_title(S.HW[dev], fontsize=8.0)
     axs[0].set_ylabel("time to target fidelity")
-    axs[0].legend(loc="upper left", frameon=False, fontsize=7.0, handletextpad=0.2,
-                  bbox_to_anchor=(0.0, 0.80))  # fmt: skip
-    fig.tight_layout(pad=0.3, w_pad=0.4)
+    h, l = axs[0].get_legend_handles_labels()
+    fig.tight_layout(pad=0.3, w_pad=0.4, rect=(0, 0, 1, 0.9))
+    fig.legend(h, l, loc="upper center", ncol=2, frameon=False, fontsize=7.0, handletextpad=0.2,
+               columnspacing=1.2, bbox_to_anchor=(0.5, 1.0))  # fmt: skip
     S.save(fig, "fig_synth_ttt")
     N.note("Small numbers at the bottom: instances reaching the target within the cap (of 12). "
            "Bars: median over all 12 (drawn only when more than half reached).")  # fmt: skip
